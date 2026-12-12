@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           curl --fail --location --silent --show-error --retry 2 "https://raw.githubusercontent.com/mdo-video/Acqua/616e179685d9d47cb42f95225c1f683db69587b7/design-system/compose/com/mdovideo/fluid/FluidEngine.kt" -o /tmp/FluidEngine.kt
           cmp /tmp/FluidEngine.kt "app/src/main/java/com/mdovideo/fluid/FluidEngine.kt"
-          sdkmanager "platforms;android-36"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36"
       - name: Compila APK
         if: hashFiles('settings.gradle.kts') != ''
         run: gradle assembleDebug --no-daemon
