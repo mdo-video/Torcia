@@ -51,3 +51,17 @@ jobs:
         with:
           name: Torcia-apk
           path: app/build/outputs/apk/debug/*.apk
+      - name: Pubblica APK Torcia nel catalogo MDO
+        if: hashFiles('settings.gradle.kts') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
+          test -s "$APK"
+          SIGN="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)"
+          "$SIGN" verify --print-certs "$APK"
+          "$AAPT" dump badging "$APK" | grep "package: name='it.mdo.barraluce' versionCode='$((GITHUB_RUN_NUMBER + 2))' versionName='1.1.$GITHUB_RUN_NUMBER'"
+          cp "$APK" Torcia.apk
+          gh release create "v1.1.$GITHUB_RUN_NUMBER" Torcia.apk --target "$GITHUB_SHA" --latest --title "Torcia 1.1.$GITHUB_RUN_NUMBER" --notes "Nuova icona di avvio MDO Fluid. APK con chiave di firma preesistente."
